@@ -2,7 +2,7 @@
 // For every topic, generate thousands of questions and check that each accepted
 // answer really equals the question's true value, by evaluating the answer
 // string with an independent little parser below.
-import { TOPICS, prepare, isCorrect, TOPIC_BY_ID } from '../js/questions.js';
+import { TOPICS, LEVELS, prepare, isCorrect, TOPIC_BY_ID } from '../js/questions.js';
 
 // ---- tiny expression evaluator for typed answers (supports x, √, ^, implicit ×) ----
 function evaluate(src, x) {
@@ -48,31 +48,32 @@ function evaluate(src, x) {
 const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 let failures = 0;
 const fail = (msg) => { if (failures++ < 25) console.log('FAIL', msg); };
-const XS = [-2.5, -1, 0.5, 1.7, 3];
+const XS = [-2.5, -1, 0.5, 1.7, 3], XS_POS = [0.3, 0.5, 1.7, 3, 4.2];
 
-for (const topic of TOPICS) {
+for (const topic of TOPICS) for (let L = 0; L < 3; L++) {
   const seen = new Set();
   for (let n = 0; n < 4000; n++) {
-    const q = prepare(topic.gen());
+    const q = prepare(topic.gen(L));
+    const xs = q.positiveOnly ? XS_POS : XS;
     seen.add(q.html);
     if (/undefined|NaN/.test(q.html + q.label + q.answers.join())) fail(`${topic.id}: bad text ${q.html} → ${q.answers}`);
     for (const a of q.answers) {
       if (!isCorrect(q, a)) fail(`${topic.id}: own answer rejected ${a}`);
       try {
         if (typeof q.truth === 'function') {
-          for (const x of XS) if (!close(evaluate(a, x), q.truth(x))) { fail(`${topic.id}: ${q.html} → ${a} wrong at x=${x}`); break; }
+          for (const x of xs) if (!close(evaluate(a, x), q.truth(x))) { fail(`${topic.id}: ${q.html} → ${a} wrong at x=${x}`); break; }
         } else if (!close(evaluate(a, 0), q.truth)) fail(`${topic.id}: ${q.html} → ${a} = ${evaluate(a, 0)}, expected ${q.truth}`);
         // Differentiation: compare with a numerical derivative of the original function
         if (q.src && typeof q.truth === 'function') {
-          for (const x of XS) {
-            const h = 1e-4, num = (q.src(x + h) - q.src(x - h)) / (2 * h);
+          for (const x of xs) {
+            const h = 1e-5, num = (q.src(x + h) - q.src(x - h)) / (2 * h);
             if (Math.abs(evaluate(a, x) - num) > 1e-4 * Math.max(1, Math.abs(num))) { fail(`diff: ${q.html} → ${a}`); break; }
           }
         }
       } catch (e) { fail(`${topic.id}: ${e.message}`); }
     }
   }
-  console.log(`${topic.name.padEnd(24)} ok   (${seen.size} distinct questions seen)`);
+  console.log(`${topic.name.padEnd(24)} ${LEVELS[L].padEnd(9)} ok   (${seen.size} distinct)`);
 }
 
 // ---- strictness spot-checks: unsimplified forms must be rejected ----

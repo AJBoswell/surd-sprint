@@ -34,6 +34,12 @@
   </section>
 
   <section>
+    <h2>Difficulty</h2>
+    <div id="levels" class="segmented"></div>
+    <details id="level-about" class="help small-help"></details>
+  </section>
+
+  <section>
     <h2>Sprint length</h2>
     <div id="durations" class="segmented"></div>
   </section>
@@ -51,6 +57,7 @@
       <li>Exact trig: both <b>√2/2</b> and <b>1/√2</b> are accepted.</li>
       <li>Brackets and terms may come in any order: <b>(x+2)(x−3)</b> or <b>(x−3)(x+2)</b>. Inside a bracket, put x first.</li>
       <li>Standard form: <b>3.4×10<sup>4</sup></b>, using the × key, with 1 ≤ a &lt; 10.</li>
+      <li>Negative powers: <b>3x<sup>−2</sup></b> or <b>3/x<sup>2</sup></b>. Fractional powers need brackets: type <b>x^(5/2)</b>; √x and 1/√x are also accepted.</li>
       <li>After a power (xʸ key), the next number or a bracketed group goes in the power; a +, −, × or / afterwards comes back down.</li>
       <li>Stuck? <b>Skip</b> shows the answer and counts as a miss.</li>
     </ul>
@@ -78,6 +85,7 @@
   <header class="bar"><h1>Time!</h1></header>
   <div class="center">
     <div id="final-score" class="final-score">0</div>
+    <p id="result-level" class="muted"></p>
     <p id="pb-line" class="muted"></p>
   </div>
   <div class="table-wrap"><table id="result-table"></table></div>
@@ -98,9 +106,12 @@
 
   <div id="tiles" class="tiles"></div>
 
+  <h2>Difficulty</h2>
+  <div id="level-filter" class="segmented"></div>
+
   <section>
     <h2>Score over time</h2>
-    <p class="muted small">Scores are only comparable with the same topics and length, so pick a settings mix. Ringed dot = personal best.</p>
+    <p class="muted small">Scores are only comparable with the same difficulty, topics and length, so pick a settings mix. Ringed dot = personal best.</p>
     <select id="mix-select" aria-label="Settings mix"></select>
     <div id="score-chart"></div>
     <details class="small"><summary>Show as a table</summary>

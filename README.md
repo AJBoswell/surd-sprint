@@ -2,8 +2,9 @@
 
 Zetamac-style timed maths sprints for iPhone, as an installable web app (PWA).
 Topics run from the four operations through surds, exact trig, logs, factorising
-and differentiation. Answers are marked strictly as you type, and every sprint is
-saved on the phone for progress charts.
+and differentiation, each at three difficulties (Easy, Standard, Hard). Answers are
+marked strictly as you type, and every sprint is saved on the phone for progress
+charts. Personal bests and charts are kept separately for each difficulty.
 
 ## How it fits together
 
@@ -11,7 +12,7 @@ saved on the phone for progress charts.
 |---|---|
 | `index.html` | The four screens: home/settings, sprint, results, progress |
 | `style.css` | Layout, dark/light colours, keypad, maths typesetting |
-| `js/questions.js` | One generator per topic + strict answer checking. **Add topics here.** |
+| `js/questions.js` | One generator per topic, `gen(level)` with 0 = Easy, 1 = Standard, 2 = Hard, + strict answer checking. **Add topics here.** |
 | `js/render.js` | Formats what you type (`6√2`, `x^-3`, `3.4*10^4`) as proper maths |
 | `js/app.js` | The sprint loop, results, progress screen, backup |
 | `js/storage.js` | Saves settings and sprints in the phone's local storage |

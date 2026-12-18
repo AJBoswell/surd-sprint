@@ -3,10 +3,11 @@
 //
 // A sprint is stored compactly:
 //   { t: timestamp, d: duration (s), tp: [topic ids], s: score,
+//     lv: difficulty 0 = Easy, 1 = Standard, 2 = Hard (missing on early sprints = Standard),
 //     q: [[topicId, millisecondsTaken, 1 = correct / 0 = skipped], ...] }
 
 const KEY = 'surd-sprint/v1';
-const DEFAULT = { settings: { topics: ['add', 'sub', 'mul', 'div'], duration: 120 }, sessions: [] };
+const DEFAULT = { settings: { topics: ['add', 'sub', 'mul', 'div'], duration: 120, level: 1 }, sessions: [] };
 
 let memoryFallback = null; // used if localStorage is unavailable (e.g. private browsing)
 
@@ -41,5 +42,8 @@ export function validateImport(obj) {
   return { settings: { ...DEFAULT.settings, ...(obj.settings || {}) }, sessions: obj.sessions };
 }
 
-// Same settings (topics + duration) = comparable scores.
-export const mixKey = (topics, duration) => [...topics].sort().join(',') + '|' + duration;
+// Difficulty of a saved sprint (sprints from before difficulty existed were Standard).
+export const levelOf = s => (s.lv ?? 1);
+// Same settings (topics + duration + difficulty) = comparable scores.
+export const mixKey = (topics, duration, level) => [...topics].sort().join(',') + '|' + duration + '|' + level;
+export const sessionKey = s => mixKey(s.tp, s.d, levelOf(s));
