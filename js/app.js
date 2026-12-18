@@ -68,7 +68,7 @@ const KEYS = [
   ['4', '4'], ['5', '5'], ['6', '6'], ['(', '(', 'op'], [')', ')', 'op'],
   ['1', '1'], ['2', '2'], ['3', '3'], ['x', 'x', 'op'], ['/', '/', 'op'],
   ['−', '-', 'op'], ['0', '0'], ['.', '.', 'op'], ['+', '+', 'op'], ['×', '*', 'op'],
-  ['Skip', 'SKIP', 'skip wide'], ['C', 'CLEAR', 'fn'], ['⌫', 'DEL', 'fn wide'],
+  ['Skip', 'SKIP', 'skip wide'], ['⌫', 'DEL', 'fn wider'],
 ];
 $('#pad').innerHTML = KEYS.map(([label, val, cls = 'num']) =>
   `<button type="button" class="key ${cls}" data-k="${val}" aria-label="${val === '^' ? 'power' : val === 'DEL' ? 'delete' : label}">${label}</button>`).join('');
@@ -81,7 +81,13 @@ $('#pad').addEventListener('pointerdown', e => {
   b.classList.add('pressed');
   setTimeout(() => b.classList.remove('pressed'), 90);
   press(b.dataset.k);
+  // ⌫: a tap deletes one character; holding it for half a second clears the lot
+  if (b.dataset.k === 'DEL') holdTimer = setTimeout(() => press('CLEAR'), 500);
 });
+let holdTimer;
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
+  $('#pad').addEventListener(ev, () => clearTimeout(holdTimer));
+}
 
 // physical keyboard, for testing on a computer
 const KEYMAP = { Backspace: 'DEL', Delete: 'CLEAR', Enter: 'SKIP', r: '√', s: '√', '*': '*', X: 'x' };
@@ -115,6 +121,7 @@ function nextQuestion() {
     q = prepare(topic.gen(game.level));
   } while (q.html === game.lastHtml);
   q.topic = topic.id;
+  clearTimeout(holdTimer); // a held ⌫ must not clear the next question
   game.q = q;
   game.lastHtml = q.html;
   game.input = '';

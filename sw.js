@@ -3,7 +3,7 @@
 // app loads from the cache, even in airplane mode.
 // IMPORTANT: bump VERSION whenever any file changes, so phones fetch the update
 // (it is picked up in the background and used from the next launch).
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `surd-sprint-${VERSION}`;
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',

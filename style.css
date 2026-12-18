@@ -94,7 +94,7 @@ legend { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
 .toast strong { color: var(--accent); }
 
 /* keypad: 5 columns */
-.pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; user-select: none; -webkit-user-select: none; }
+.pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .key {
   height: clamp(46px, 7.2dvh, 62px); border: 0; border-radius: 12px; font-size: 1.45rem;
   background: var(--surface-2); color: var(--text); font-family: var(--math);
@@ -103,6 +103,7 @@ legend { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
 .key.fn { background: var(--surface); font-family: var(--font); font-size: 1.2rem; }
 .key.skip { background: var(--surface); color: var(--muted); font-family: var(--font); font-size: 1.05rem; }
 .key.wide { grid-column: span 2; }
+.key.wider { grid-column: span 3; }
 .key.pressed { background: var(--accent); color: #fff; }
 
 /* ---------- maths typesetting ---------- */
