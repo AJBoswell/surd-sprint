@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Surd Sprint</title>
+  <meta name="description" content="Timed mental maths sprints, from arithmetic to surds, logs and calculus.">
+  <meta name="theme-color" content="#14161c">
+  <!-- iPhone home-screen app settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Surd Sprint">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<main id="home" class="screen">
+  <header class="bar">
+    <h1>Surd Sprint</h1>
+    <button id="to-progress" class="ghost">Progress</button>
+  </header>
+
+  <section>
+    <div class="row-between"><h2>Topics</h2>
+      <span><button id="all-topics" class="link">All</button> · <button id="no-topics" class="link">None</button></span>
+    </div>
+    <div id="topic-list"></div>
+  </section>
+
+  <section>
+    <h2>Sprint length</h2>
+    <div id="durations" class="segmented"></div>
+  </section>
+
+  <button id="start" class="primary big">Start</button>
+  <p id="best-line" class="muted center"></p>
+
+  <details class="help">
+    <summary>How answers are marked</summary>
+    <ul>
+      <li>Your answer is checked as you type. No Enter key: a correct answer moves straight on.</li>
+      <li>Answers must be fully simplified: <b>6√2</b> not √72, <b>3/4</b> not 6/8, <b>4x<sup>3</sup></b> not 12x<sup>7</sup>/3x<sup>4</sup>.</li>
+      <li>Fractions are improper, not mixed: <b>7/4</b>. Negative: <b>−3/4</b>.</li>
+      <li>Rationalise denominators: 5/√2 → <b>5√2/2</b>.</li>
+      <li>Exact trig: both <b>√2/2</b> and <b>1/√2</b> are accepted.</li>
+      <li>Brackets and terms may come in any order: <b>(x+2)(x−3)</b> or <b>(x−3)(x+2)</b>. Inside a bracket, put x first.</li>
+      <li>Standard form: <b>3.4×10<sup>4</sup></b>, using the × key, with 1 ≤ a &lt; 10.</li>
+      <li>After a power (xʸ key), the next number or a bracketed group goes in the power; a +, −, × or / afterwards comes back down.</li>
+      <li>Stuck? <b>Skip</b> shows the answer and counts as a miss.</li>
+    </ul>
+  </details>
+</main>
+
+<!-- ============ GAME ============ -->
+<main id="game" class="screen" hidden>
+  <header class="bar game-bar">
+    <button id="quit" class="ghost" aria-label="Stop sprint">✕</button>
+    <div><span class="muted">Score</span> <strong id="score">0</strong></div>
+    <div><span class="muted">Time</span> <strong id="timer">120</strong></div>
+  </header>
+  <div class="question-area">
+    <div id="q-label" class="muted"></div>
+    <div id="q" class="question"></div>
+    <div id="answer" class="answer" aria-live="polite"></div>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <div id="pad" class="pad"></div>
+</main>
+
+<!-- ============ RESULTS ============ -->
+<main id="results" class="screen" hidden>
+  <header class="bar"><h1>Time!</h1></header>
+  <div class="center">
+    <div id="final-score" class="final-score">0</div>
+    <p id="pb-line" class="muted"></p>
+  </div>
+  <div class="table-wrap"><table id="result-table"></table></div>
+  <button id="again" class="primary big">Again</button>
+  <div class="row-between">
+    <button id="results-home" class="ghost">Change settings</button>
+    <button id="results-progress" class="ghost">Progress</button>
+  </div>
+</main>
+
+<!-- ============ PROGRESS ============ -->
+<main id="progress" class="screen" hidden>
+  <header class="bar">
+    <button id="progress-home" class="ghost">‹ Back</button>
+    <h1>Progress</h1>
+    <span></span>
+  </header>
+
+  <div id="tiles" class="tiles"></div>
+
+  <section>
+    <h2>Score over time</h2>
+    <p class="muted small">Scores are only comparable with the same topics and length, so pick a settings mix. Ringed dot = personal best.</p>
+    <select id="mix-select" aria-label="Settings mix"></select>
+    <div id="score-chart"></div>
+    <details class="small"><summary>Show as a table</summary>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Score</th></tr></thead><tbody id="score-table"></tbody></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Speed by topic</h2>
+    <p class="muted small">Average seconds per correct answer in each sprint. Lower is better.</p>
+    <select id="topic-select" aria-label="Topic"></select>
+    <div id="speed-chart"></div>
+  </section>
+
+  <section>
+    <h2>All-time by topic</h2>
+    <div class="table-wrap"><table id="topic-table"></table></div>
+    <p class="muted small">“Last 20” = average time over your 20 most recent correct answers; ▲/▼ appear after 30 correct answers.</p>
+  </section>
+
+  <section>
+    <h2>Your data</h2>
+    <p class="muted small">Everything is stored only on this phone. Export a backup now and then.</p>
+    <div class="row-between">
+      <button id="export" class="ghost">Export backup</button>
+      <button id="import" class="ghost">Import backup</button>
+      <button id="wipe" class="ghost danger">Delete all</button>
+    </div>
+    <input id="import-file" type="file" accept="application/json,.json" hidden>
+  </section>
+</main>
+
+</body>
+</html>
