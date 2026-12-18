@@ -107,7 +107,9 @@ legend { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
 .key.pressed { background: var(--accent); color: #fff; }
 
 /* ---------- maths typesetting ---------- */
-sup { font-size: .6em; vertical-align: .9em; line-height: 0; }
+sup { font-size: .62em; vertical-align: .5em; line-height: 0; margin-left: .03em; }
+.live { background: color-mix(in srgb, var(--accent) 25%, transparent); border-radius: .15em; padding: 0 .08em; }
+.typed { white-space: nowrap; }
 sub { font-size: .6em; vertical-align: -.35em; line-height: 0; }
 .rt { white-space: nowrap; }
 .rad { border-top: .07em solid currentColor; padding: 0 .08em; margin-left: -.02em; }

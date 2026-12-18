@@ -754,6 +754,19 @@ export const norm = s => s.replace(/\s+/g, '').replace(/[−–]/g, '-').replace
 
 export function prepare(q) {
   q.accepted = new Set(q.answers.map(norm));
+  // A fraction answer also accepts its exact decimal (0.5 for 1/2, -0.375 for -3/8),
+  // but only when the decimal terminates: 1/3 still has to be typed as 1/3.
+  if (q.numeric === undefined) {
+    for (const a of q.answers) {
+      const m = /^(-?)(\d+)\/(\d+)$/.exec(norm(a));
+      if (!m) continue;
+      const n = Number(m[2]), d = Number(m[3]);
+      let rest = d / gcd(n, d);
+      while (rest % 2 === 0) rest /= 2;
+      while (rest % 5 === 0) rest /= 5;
+      if (rest === 1) q.numeric = (m[1] ? -1 : 1) * n / d;
+    }
+  }
   return q;
 }
 
@@ -761,6 +774,6 @@ export function isCorrect(q, typed) {
   const t = norm(typed);
   if (q.accepted.has(t)) return true;
   // Numeric answers: accept any equal plain decimal (e.g. 36.50 for 36.5)
-  if (q.numeric !== undefined && /^-?\d+(\.\d+)?$/.test(t)) return Math.abs(parseFloat(t) - q.numeric) < 1e-9;
+  if (q.numeric !== undefined && /^-?(\d+(\.\d+)?|\.\d+)$/.test(t)) return Math.abs(parseFloat(t) - q.numeric) < 1e-9;
   return false;
 }

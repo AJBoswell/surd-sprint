@@ -3,7 +3,8 @@
 //   "x^-3"     → x with a raised −3
 //   "3.4*10^4" → 3.4 × 10⁴
 // While you are mid-way through (e.g. just typed ^), a faint box shows where
-// the next character will go, so you can see you're "inside" the power.
+// the next character will go, and the power you're typing in is highlighted,
+// so you can see you're "inside" it. Typing + − × / brings you back down.
 
 const esc = c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] || c);
 const PLACEHOLDER = '<span class="ph">▫</span>';
@@ -12,7 +13,7 @@ export function formatInput(s) {
   let i = 0;
 
   // Reads one "argument" for ^ or √: a bracketed group, or a run of digits/x.
-  function arg(allowMinus) {
+  function arg(allowMinus, isPower) {
     let out = '';
     if (allowMinus && s[i] === '-') { out += '−'; i++; }
     if (s[i] === '(') {
@@ -24,6 +25,8 @@ export function formatInput(s) {
       const inner = s.slice(i + 1, j);
       const closed = j < s.length;
       i = closed ? j + 1 : s.length;
+      // a finished power like ^(5/2) displays as a clean 5/2; an open one keeps its "("
+      if (isPower && closed) return out + formatInput(inner);
       return out + '(' + formatInput(inner) + (closed ? ')' : '');
     }
     const m = /^[0-9.x]+/.exec(s.slice(i));
@@ -31,11 +34,13 @@ export function formatInput(s) {
     return out + PLACEHOLDER;
   }
 
+  const live = (sep = '') => (i >= s.length && s.slice(-1) !== ')' ? (sep ? ' live' : ' class="live"') : '');
   let html = '';
   while (i < s.length) {
     const c = s[i];
-    if (c === '^') { i++; html += `<sup>${arg(true)}</sup>`; }
-    else if (c === '√') { i++; html += `<span class="rt">√<span class="rad">${arg(false)}</span></span>`; }
+    // "live" = still being typed: the next key goes into this power / root
+    if (c === '^') { i++; const a = arg(true, true); html += `<sup${live()}>${a}</sup>`; }
+    else if (c === '√') { i++; const a = arg(false); html += `<span class="rt">√<span class="rad${live(' ')}">${a}</span></span>`; }
     else if (c === '-') { html += '−'; i++; }
     else if (c === '*') { html += '×'; i++; }
     else { html += esc(c); i++; }

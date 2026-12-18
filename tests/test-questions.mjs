@@ -59,6 +59,10 @@ for (const topic of TOPICS) for (let L = 0; L < 3; L++) {
     if (/undefined|NaN/.test(q.html + q.label + q.answers.join())) fail(`${topic.id}: bad text ${q.html} → ${q.answers}`);
     for (const a of q.answers) {
       if (!isCorrect(q, a)) fail(`${topic.id}: own answer rejected ${a}`);
+      for (let k = 1; k < a.length; k++) {
+        const pre = a.slice(0, k);
+        if (isCorrect(q, pre) && !q.answers.includes(pre)) { fail(`${topic.id}: "${pre}" accepted before finishing "${a}"`); break; }
+      }
       try {
         if (typeof q.truth === 'function') {
           for (const x of xs) if (!close(evaluate(a, x), q.truth(x))) { fail(`${topic.id}: ${q.html} → ${a} wrong at x=${x}`); break; }
@@ -80,7 +84,10 @@ for (const topic of TOPICS) for (let L = 0; L < 3; L++) {
 const mk = (topic, html, answers, extra = {}) => prepare({ label: '', html, answers, ...extra, topic });
 const strict = [
   [mk('surd', '√72', ['6√2']), ['√72', '3√8', '2√18'], ['6√2', ' 6 √ 2 ']],
-  [mk('frac', '', ['3/4']), ['6/8', '0.75'], ['3/4']],
+  [mk('frac', '', ['3/4']), ['6/8', '0.7', '0.'], ['3/4', '0.75', '.75']],
+  [mk('trig', '', ['-1/2']), ['0.5', '-0.'], ['-1/2', '-0.5', '-.5']],
+  [mk('log', '', ['2/3']), ['0.67', '0.666', '.6'], ['2/3']],
+  [mk('ind', '', ['1/8']), ['0.12', '1'], ['1/8', '0.125']],
   [mk('fact', '', ['(x+2)(x-3)', '(x-3)(x+2)']), ['x^2-x-6', '(x+2)(x−3) '.replace('−', '-') + 'x'], ['(x+2)(x−3)', '(x-3)(x+2)']],
   [mk('pct', '', ['36.5'], { numeric: 36.5 }), ['36.6', '365'], ['36.5', '36.50']],
   [mk('sf', '', ['3.4*10^4']), ['34*10^3', '0.34*10^5'], ['3.4×10^4']],

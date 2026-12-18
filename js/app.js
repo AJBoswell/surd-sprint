@@ -141,7 +141,8 @@ function fitQuestion() {
 }
 
 function renderInput() {
-  $('#answer').innerHTML = game.input ? formatInput(game.input) : '<span class="muted">answer</span>';
+  // the inner span keeps powers raised (the box itself is a flex container)
+  $('#answer').innerHTML = game.input ? `<span class="typed">${formatInput(game.input)}</span>` : '<span class="muted">answer</span>';
 }
 
 function press(k) {
